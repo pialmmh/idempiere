@@ -313,21 +313,25 @@ public class CompositeADTabbox extends AbstractADTabbox
         // appears when switching to single-row form view (handled by switchRowPresentation).
         int wno = (headerTab != null && headerTab.getGridTab() != null) ? headerTab.getGridTab().getWindowNo() : 0;
         boolean detailMode = "Y".equals(Env.getContext(Env.getCtx(), wno, "_OpenedAsDetail", false));
+        System.err.println("[TABTRACE] createDetailPane: detailMode=" + detailMode + " ; headerTab=" + (headerTab != null ? headerTab.getClass().getSimpleName() : "null"));
         if (detailMode) {
             String parentLabel = (headerTab != null && headerTab.getGridTab() != null)
                     ? headerTab.getGridTab().getName() : "";
             detailPane.addParentTab(parentLabel, null);
+            System.err.println("[TABTRACE] addParentTab done: " + parentLabel);
             if (headerTab instanceof ADTabpanel) {
                 ADTabpanel ap = (ADTabpanel) headerTab;
                 org.zkoss.zul.Tabpanel parentPanel = detailPane.getParentTabpanel();
+                System.err.println("[TABTRACE] parentPanel=" + (parentPanel != null) + " ; form=" + "unknown");
                 if (parentPanel != null) {
                     ap.reparentFormTo(parentPanel);
+                    System.err.println("[TABTRACE] reparent done");
                 }
-                // Always force form view in detail-mode windows — auto-switch-to-form may
-                // not fire reliably for all window types (e.g. Document windows).
                 ap.forceFormView();
+                System.err.println("[TABTRACE] forceFormView done");
+            } else {
+                System.err.println("[TABTRACE] headerTab is NOT ADTabpanel - SKIPPING reparent/forceFormView");
             }
-            // Also ensure DetailPane (NORTH region) is shown
             if (headerTab instanceof ADTabpanel) {
                 org.adempiere.webui.component.Borderlayout fc = ((ADTabpanel) headerTab).getFormContainer();
                 if (fc != null && fc.getNorth() != null) {
@@ -549,18 +553,32 @@ public class CompositeADTabbox extends AbstractADTabbox
         //add to header or detail pane
     	if (layout.getChildren().isEmpty()) {
     		layout.appendChild(tabPanel);
-    		headerTab = tabPanel;    		
+    		headerTab = tabPanel;
+    		System.err.println("[TABTRACE] header: " + tabLabel.label + " (level " + tabLabel.tabLevel + ")");
     	} else if (tabLabel.tabLevel == 1) {
+    		System.err.println("[TABTRACE] level-1 BEFORE: " + tabLabel.label + " ; detailPane=" + (headerTab.getDetailPane()==null ? "null" : "exists"));
     		if (headerTab.getDetailPane() == null) {
     			headerTab.setDetailPane(createDetailPane());
     		} else
     			tabPanel.setVisible(false);
     		ZKUpdateUtil.setHflex(headerTab.getDetailPane(), "1");
-    		headerTab.getDetailPane().addADTabpanel(tabPanel, tabLabel);
+    		try {
+    			headerTab.getDetailPane().addADTabpanel(tabPanel, tabLabel);
+    			System.err.println("[TABTRACE] level-1 ADDED: " + tabLabel.label + " ; tabcount(child)=" + headerTab.getDetailPane().getTabcount());
+    		} catch (Throwable t) {
+    			System.err.println("[TABTRACE] level-1 EXCEPTION for " + tabLabel.label + ": " + t);
+    			t.printStackTrace();
+    		}
     		tabPanel.setDetailPaneMode(true);
     		headerTab.getDetailPane().setVflex("true");
     	} else if (tabLabel.tabLevel > 1){
-    		headerTab.getDetailPane().addADTabpanel(tabPanel, tabLabel, false);
+    		try {
+    			headerTab.getDetailPane().addADTabpanel(tabPanel, tabLabel, false);
+    			System.err.println("[TABTRACE] level-" + tabLabel.tabLevel + " ADDED: " + tabLabel.label);
+    		} catch (Throwable t) {
+    			System.err.println("[TABTRACE] level-" + tabLabel.tabLevel + " EXCEPTION for " + tabLabel.label + ": " + t);
+    			t.printStackTrace();
+    		}
     		tabPanel.setDetailPaneMode(true);
     		headerTab.getDetailPane().setVflex("true");
     	}

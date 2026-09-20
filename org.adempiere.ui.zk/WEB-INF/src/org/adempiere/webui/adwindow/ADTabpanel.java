@@ -391,10 +391,11 @@ DataStatusListener, IADTabpanel, IdSpace, IFieldEditorContainer
 		north.setVisible(form != null && form.isVisible());
 		north.setCollapsible(true);
 		north.setSplittable(true);
-		north.setOpen(isOpenDetailPane());
+		// Always start expanded (open). Per-window collapsed state caused North to render
+		// display:none for some Document windows (Sales Order etc.).
+		north.setOpen(true);
 		north.setSclass("adwindow-gridview-detail");
-		if (!north.isOpen())
-			LayoutUtils.addSclass("slide", north);
+		LayoutUtils.removeSclass("slide", north);
 		// Make NORTH tall enough for typical forms; user can drag the splitter to resize.
 		ZKUpdateUtil.setHeight(formContainer.getNorth(), "85vh");
     }

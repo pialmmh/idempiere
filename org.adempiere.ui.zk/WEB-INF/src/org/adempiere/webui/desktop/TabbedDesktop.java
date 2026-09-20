@@ -166,7 +166,9 @@ public abstract class TabbedDesktop extends AbstractDesktop {
 
 		final DesktopTabpanel tabPanel = new DesktopTabpanel();
 		int windowNo = adWindow.getADWindowContent().getWindowNo();
-		if (query != null) {
+		boolean forceDetail = "Y".equals(Env.getContext(Env.getCtx(), "_ForceOpenAsDetail"));
+		if (forceDetail) Env.setContext(Env.getCtx(), "_ForceOpenAsDetail", "");
+		if (query != null || forceDetail) {
 			Env.setContext(Env.getCtx(), windowNo, "_OpenedAsDetail", "Y");
 		}
 		if (SystemProperties.isZkUnitTest()) {
